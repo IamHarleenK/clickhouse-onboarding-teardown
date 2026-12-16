@@ -30,6 +30,14 @@ I'm Harleen Kaur, a Senior Product Manager on Microsoft Power BI Core AI, where 
 | 12 | SQL console → Tables panel | The sidebar showed `UK_Taxi` with **0** and "No tables," but `system.tables` showed `UK_Taxi.pp_complete` with 27.45M rows. The UK data was also in the Taxi database. Clicking the **refresh icon** manually showed the table, but the sidebar should have updated automatically when the service woke up. | The table list can't be trusted. Users may also import data into the wrong database without noticing. | Refresh the table list automatically when the service wakes and after imports, and confirm the destination when import finishes. | High |
 | 13 | Table view → Filter | I applied `postcode2` **is not null**, but blank cells still appeared. `postcode1` and `postcode2` both looked blank in every visible row. The values are likely empty strings (`''`), not NULLs, so the filter doesn't remove them. The available criteria are equals, does not equal, contains, in, not in, starts with, ends with, is null, and is not null. **None of them filters out empty text.** I tried **does not equal** with a blank value, but **Apply** was disabled. Without SQL, I couldn't filter out empty text. | Blank and NULL values look the same in the grid, so the filter seems broken. Non-SQL users won't know the difference. | Add an "is empty / is not empty" filter that handles both, show empty strings differently from NULL, and show a row count after filtering. | High |
 
+## Agent onboarding (MCP / CLI), in progress
+**Setup:** Gemini CLI v0.74.0 in a GitHub Codespace (Linux), with no ClickHouse configuration. **Started:** Dec 16, 2026
+**Prompt:** "I have a ClickHouse Cloud account. Connect to it and show me what databases and tables I have, then run a sample query on one of them."
+
+| # | Area | What happened | Why it matters | Suggested improvement | Severity |
+|---|---|---|---|---|---|
+| A1 | Agent discoverability | With no ClickHouse setup, the agent never mentioned ClickHouse's remote MCP server (`mcp.clickhouse.cloud/mcp`) or the `clickhousectl` CLI. Instead, it searched the machine for ClickHouse environment variables, a local `clickhouse-client` binary, and config files. *(Gemini then hit its free usage limit after 3 commands, so this covers only the agent's first approach.)* | Agents are now a signup and activation channel. If a general-purpose agent doesn't know about the official agent paths, a user who asks their agent to "connect to ClickHouse" stalls before running a single query. | Put the remote MCP server and `clickhousectl` front and center in places agents read first, such as the docs home page, `llms.txt`, and package READMEs. Publish a one-line setup command for popular agents (for example, `gemini mcp add` or a VS Code `mcp.json` snippet), and test regularly whether common agents suggest the right path from a plain prompt. | High |
+
 ## What worked well
 | # | Area | Observation | Why it matters |
 |---|---|---|---|
@@ -40,12 +48,13 @@ I'm Harleen Kaur, a Senior Product Manager on Microsoft Power BI Core AI, where 
 - **Unclear selection and progress:** The import flow doesn't clearly show what's selected or loaded.
 - **SQL required in no-code flows:** Users need SQL for basic setup tasks.
 - **Outdated status after idle:** After the service wakes, the console doesn't update service status, the table list, or "View data" automatically.
+- **Agent discoverability:** A general-purpose agent doesn't find ClickHouse's official agent paths (MCP or CLI) from a plain prompt.
 
 ## Coming next
 - [ ] Define activation for ClickHouse Cloud (for example, the first successful query on the user's own data)
 - [ ] Map the activation funnel, list the events to instrument, and estimate the impact of the top blockers
 - [ ] Prioritize recommendations by user impact, effort, and expected activation lift
-- [ ] Repeat the journey as an AI agent using the ClickHouse MCP server and CLI, and compare agent and human onboarding friction
+- [ ] Repeat the journey as an AI agent using the ClickHouse MCP server and CLI, and compare agent and human onboarding friction *(started: see Agent onboarding above)*
 - [ ] Add annotated screenshots
 
 ---
